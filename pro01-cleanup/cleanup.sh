@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# cleanup.sh — оставляет 2 последние версии myapp, остальные удаляет
+set -euo pipefail
+
+PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
+REPO="myapp-local"
+ART_URL="http://localhost:8081/artifactory"
+KEEP=2
+
+versions=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/" \
+  | grep -o '"uri" : "/[^"]*"' \
+  | sed 's#"uri" : "/##; s#"##' \
+  | sort -V)
+
+total=$(echo "$versions" | wc -l | tr -d ' ')
+echo "Найдено версий: $total, оставляем последние $KEEP"
+
+if (( total <= KEEP )); then
+  echo "Удалять нечего"
+  exit 0
+fi
+
+to_delete=$(echo "$versions" | head -n "$((total - KEEP))")
+
+for v in $to_delete; do
+  curl -fsS -u "admin:$PASSWORD" -X DELETE -o /dev/null "$ART_URL/$REPO/myapp/$v/"
+  echo "Удалено: $v"
+done
