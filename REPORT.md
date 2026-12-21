@@ -2,14 +2,14 @@
 
 **Репозиторий:** https://github.com/aydaraliev/artifactory-lab
 **Стенд:** `releases-docker.jfrog.io/jfrog/artifactory-oss:latest` (Artifactory `7.161.26`) + `postgres:16-alpine`
-**Пароли:** во всех скриптах пароль берётся из переменной окружения `ART_PASSWORD`, в git паролей и токенов нет.
+**Пароли:** во всех скриптах пароль берётся из переменной окружения `ART_PASSWORD`, в git нет ни пароля admin, ни токенов (в `docker-compose.yml` только стандартный пароль БД из шаблона стенда).
 
-- [ДЗ_1: task01–task15](#дз_1-task01task15)
-- [ДЗ_2: pro01–pro10](#дз_2-pro01pro10)
+- [ДЗ_1: task01-task15](#дз_1-task01-task15)
+- [ДЗ_2: pro01-pro10](#дз_2-pro01-pro10)
 
 ---
 
-# ДЗ_1: task01–task15
+# ДЗ_1: task01-task15
 
 ## task01 · Запуск стенда (`docker compose ps`)
 ```text
@@ -19,28 +19,87 @@ artifactory-postgres   postgres:16-alpine                                      "
 ```
 
 ## task02 · Ожидание готовности (healthcheck)
-`curl -i http://localhost:8082/router/api/v1/system/health` вернул HTTP 200, все 9 сервисов `HEALTHY`. `curl -o /dev/null -w "%{http_code}\n" http://localhost:8082/ui/` вернул `200`.
+Вывод `curl -i http://localhost:8082/router/api/v1/system/health` (тело отформатировано через `python3 -m json.tool`), все 9 сервисов `HEALTHY`:
+```text
+HTTP/1.1 200 OK
+```
 ```json
 {
-  "router": {
-    "node_id": "b6ba0f446372",
-    "state": "HEALTHY",
-    "message": "OK",
-    "required_service_types": ["jfrt", "jfac", "jfmd", "jffe", "jfob", "jfcfg", "jfevt", "jftpl", "jfbus"]
-  },
-  "services": [
-    { "service_id": "jfac@01macrt3zjs10w0qskfj8m1p9t", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfbus@01macrszgq3y3g0y9apvcf1gcc", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfcfg@01macrt3zjs10w0qskfj8m1p9t", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfevt@01macrt3zjs10w0qskfj8m1p9t", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jffe@01macrt3zjs10w0qskfj8m1p9t", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfmd@01macrt3yxc50bb5y2p9aw7q5y", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfob@01macrszgq3y3g0y9apvcf1gcc", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jfrt@01macrt7gvvjrp1qpvrwqm16ng", "state": "HEALTHY", "message": "OK" },
-    { "service_id": "jftpl@0000", "state": "HEALTHY", "message": "OK" }
-  ]
+    "router": {
+        "node_id": "a42e7186f3d9",
+        "state": "HEALTHY",
+        "message": "OK",
+        "required_service_types": [
+            "jfrt",
+            "jfac",
+            "jfmd",
+            "jffe",
+            "jfob",
+            "jfcfg",
+            "jfevt",
+            "jftpl",
+            "jfbus"
+        ]
+    },
+    "services": [
+        {
+            "service_id": "jfac@01macrt3zjs10w0qskfj8m1p9t",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfbus@01macrszgq3y3g0y9apvcf1gcc",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfcfg@01macrt3zjs10w0qskfj8m1p9t",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfevt@01macrt3zjs10w0qskfj8m1p9t",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jffe@01macrt3zjs10w0qskfj8m1p9t",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfmd@01macrt3yxc50bb5y2p9aw7q5y",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfob@01macrszgq3y3g0y9apvcf1gcc",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jfrt@01macrt7gvvjrp1qpvrwqm16ng",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        },
+        {
+            "service_id": "jftpl@0000",
+            "node_id": "a42e7186f3d9",
+            "state": "HEALTHY",
+            "message": "OK"
+        }
+    ]
 }
 ```
+`curl -o /dev/null -w "%{http_code}\n" http://localhost:8082/ui/` вернул `200`.
 
 ## task03 · Вход в интерфейс и смена пароля
 Зашёл на `http://localhost:8082` под `admin` / `password`, в мастере первого запуска сменил пароль и попал на главный экран.
@@ -101,6 +160,8 @@ artifactory-postgres   postgres:16-alpine                                      "
 
 ## task08 · Артефакт в UI (контрольные суммы)
 ![Панель файла myapp-1.0.0.tar.gz с контрольными суммами](screenshots/task08-artifact-checksums.png)
+
+SHA-256 в интерфейсе (`f45b1eec...538ef0`) совпадает с суммой из ответа API в task07.
 
 ## task09 · Скачивание артефакта (`ls -la`)
 ```text
@@ -183,7 +244,7 @@ items.find({"repo": "myapp-local", "path": {"$match": "myapp/1.0.0*"}})
 
 ---
 
-# ДЗ_2: pro01–pro10
+# ДЗ_2: pro01-pro10
 
 ## pro01 · Retention (`pro01-cleanup/cleanup.sh`)
 Скрипт: [pro01-cleanup/cleanup.sh](pro01-cleanup/cleanup.sh) (метод `-X DELETE`, `KEEP=2`).
@@ -197,6 +258,8 @@ items.find({"repo": "myapp-local", "path": {"$match": "myapp/1.0.0*"}})
     "uri" : "/1.0.3",
     "uri" : "/1.0.4",
 ```
+
+**Приём с `$((total - KEEP))`:** `head -n -2` (всё, кроме последних 2 строк) работает только в GNU coreutils, BSD-версия `head` на macOS отрицательное число не принимает. Поэтому скрипт считает версии через `wc -l` и передаёт `head` обычное положительное число `$((total - KEEP))`. После `sort -V` это первые `total - KEEP` строк, то есть самые старые версии, их и удаляем. Работает одинаково в Linux и macOS.
 
 ## pro02 · Скрипт публикации (`pro02-publish/publish.sh`)
 Скрипт: [pro02-publish/publish.sh](pro02-publish/publish.sh) (`tar -czf "$ART_NAME" -C myapp .`, проверка `HTTP 201`, проверка совпадения `myapp/VERSION` с аргументом `$1`).
@@ -244,6 +307,13 @@ no_env_exit=1
 - С `export ART_PASSWORD=...` скрипт отработал: `Опубликовано: myapp-local/myapp/1.2.0/myapp-1.2.0.tar.gz (HTTP 201)`.
 - Проверил `~/.netrc` (`chmod 600`): `curl -n http://localhost:8081/artifactory/api/repositories` вернул список репозиториев с кодом `200`. Временный `~/.netrc` после проверки удалил.
 
+```text
+$ curl -n -s -o /dev/null -w "HTTP %{http_code}\n" http://localhost:8081/artifactory/api/repositories
+HTTP 200
+$ curl -n -s http://localhost:8081/artifactory/api/repositories | grep -c "\"key\""
+6
+```
+
 **Что выбрать для CI-сервера:** переменные окружения из хранилища секретов (например, GitHub Secrets). Секрет попадает только в нужный шаг, в логах он скрыт, и на диске ничего не остаётся. А файл `~/.netrc` может остаться на общем раннере или попасть в бэкап.
 
 ## pro06 · Remote-репозиторий (`maven-central`) и кэш
@@ -273,7 +343,7 @@ SHA-256 myapp-dev-local    : da8d94565dd945ed98bafe54b2f6aaf59de97268609051d0198
 SHA-256 myapp-prod-local   : da8d94565dd945ed98bafe54b2f6aaf59de97268609051d019861579dc382b86
 ```
 
-**Что плохого в схеме «для прода пересоберём заново»:** новая сборка может отличаться от той, которую уже проверили. Между сборками могут обновиться зависимости или базовый образ, либо в сборку попадёт другой коммит. Тогда в прод уедет то, что никто не тестировал, и потом сложно понять, откуда баг. Поэтому в прод переносят готовый артефакт, а не собирают его заново.
+**Что плохого в схеме "для прода пересоберём заново":** новая сборка может отличаться от той, которую уже проверили. Между сборками могут обновиться зависимости или базовый образ, либо в сборку попадёт другой коммит. Тогда в прод уедет то, что никто не тестировал, и потом сложно понять, откуда баг. Поэтому в прод переносят готовый артефакт, а не собирают его заново.
 
 ## pro09 · Мини-CI/CD (`pro09-pipeline/pipeline.sh`)
 Скрипт: [pro09-pipeline/pipeline.sh](pro09-pipeline/pipeline.sh).
@@ -313,4 +383,4 @@ bad_ver_exit=1
           echo "Опубликовано, код $CODE"
 ```
 
-**Чем CI отличается от запуска `publish.sh` на ноутбуке:** CI каждый раз стартует на чистой машине (`ubuntu-latest`), поэтому не бывает «у меня локально работало» из-за других версий утилит или лишних файлов. Он сам запускается на каждый push, в нём остаётся история запусков, а пароль берётся из `Secrets` и не лежит на ноутбуках разработчиков.
+**Чем CI отличается от запуска `publish.sh` на ноутбуке:** CI каждый раз стартует на чистой машине (`ubuntu-latest`), поэтому не бывает "у меня локально работало" из-за других версий утилит или лишних файлов. Он сам запускается на каждый push, в нём остаётся история запусков, а пароль берётся из `Secrets` и не лежит на ноутбуках разработчиков.

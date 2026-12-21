@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# checked-upload.sh — загрузка с проверкой контрольной суммы на приёме
+# checked-upload.sh: загрузка с проверкой контрольной суммы на приёме
 set -euo pipefail
 PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
 SUM="${SUM:-$(shasum -a 256 myapp-1.0.1.tar.gz | awk '{print $1}')}"

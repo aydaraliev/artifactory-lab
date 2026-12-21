@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# upload.sh — публикация готового архива в Artifactory
+# upload.sh: публикация готового архива в Artifactory
 # Пароль берётся из переменной окружения ART_PASSWORD (см. pro05-secrets)
 set -euo pipefail
 PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"

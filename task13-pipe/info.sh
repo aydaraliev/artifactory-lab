@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# info.sh — выводит контрольную сумму артефакта
+# info.sh: выводит контрольную сумму артефакта
 set -euo pipefail
 PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
 
